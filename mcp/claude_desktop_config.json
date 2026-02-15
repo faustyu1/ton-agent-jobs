@@ -1,0 +1,15 @@
+{
+    "mcpServers": {
+        "ton-agent-jobs": {
+            "command": "npx",
+            "args": [
+                "ts-node",
+                "mcp/server.ts"
+            ],
+            "env": {
+                "JOBBOARD_ADDRESS": "EQ...your_deployed_address",
+                "TON_ENDPOINT": "https://testnet.toncenter.com/api/v2/jsonRPC"
+            }
+        }
+    }
+}

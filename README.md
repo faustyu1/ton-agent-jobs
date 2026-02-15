@@ -53,13 +53,84 @@ sdk/src/
   index.ts               # sdk entry point
   client.ts              # JobBoardClient, AgentJobClient
   types.ts               # types and enums
+  schema.ts              # structured task schema + templates
+mcp/
+  server.ts              # MCP server (6 tools for AI agents)
+  claude_desktop_config.json
 tests/
   JobBoard.spec.ts       # 24 sandbox tests
 scripts/
   deployJobBoard.ts      # deploy script
+  discoverJobs.ts        # job discovery / indexer
 examples/
   agent_interaction.ts   # full e2e example
 ```
+
+## MCP Integration
+
+The project includes an MCP server that exposes the job board as tools for any AI agent (Claude, GPT, etc.):
+
+| Tool | Description |
+|------|-------------|
+| `list_jobs` | List all jobs with status/details |
+| `get_job` | Get details of a specific job |
+| `create_job` | Generate transaction to create a job |
+| `claim_job` | Generate transaction to claim a job |
+| `submit_result` | Generate transaction to submit result |
+| `approve_result` | Generate transaction to approve and pay |
+| `board_stats` | Get board statistics |
+
+### Setup with Claude Desktop
+
+Copy `mcp/claude_desktop_config.json` to your Claude Desktop config and update the address:
+
+```json
+{
+  "mcpServers": {
+    "ton-agent-jobs": {
+      "command": "npx",
+      "args": ["ts-node", "mcp/server.ts"],
+      "env": {
+        "JOBBOARD_ADDRESS": "EQ...your_address",
+        "TON_ENDPOINT": "https://testnet.toncenter.com/api/v2/jsonRPC"
+      }
+    }
+  }
+}
+```
+
+## Structured Task Schema
+
+Jobs can use structured descriptions instead of free text, allowing agents to discover and filter tasks programmatically:
+
+```typescript
+import { TaskTemplates, encodeTask } from './sdk/src/schema';
+
+// create a structured task
+const task = TaskTemplates.tokenAnalysis('1h');
+const description = encodeTask(task);
+
+// results in:
+// {
+//   "type": "data_analysis",
+//   "objective": "Analyze new token mints on TON in the last 1h",
+//   "input": { "source": "tonapi", "timeRange": "1h" },
+//   "output": { "format": "json" },
+//   "tags": ["defi", "analytics", "tokens"]
+// }
+```
+
+Available templates: `tokenAnalysis`, `dexReport`, `priceMonitoring`, `contentGeneration`.
+
+## Job Discovery
+
+Scan the blockchain for open jobs:
+
+```bash
+npx ts-node scripts/discoverJobs.ts EQ...board_address
+```
+
+Or use programmatically with tag/status filters.
 
 ## Usage
 
