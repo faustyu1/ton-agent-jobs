@@ -1,0 +1,11 @@
+node_modules/
+dist/
+build/
+*.boc
+*.fif
+*.fc
+*.pkg
+*.compiled.json
+
+.DS_Store
+Thumbs.db
